@@ -16,8 +16,9 @@
 
 | Промт | Файл | Результат |
 | :--- | :--- | :--- |
-| **Liquid Glass** | [`versions/0.2-solis/Liquidglass.md`](./versions/0.2-solis/Liquidglass.md) | Чистые полупрозрачные панели и навигация, на которых текст всегда остаётся контрастным и не сливается с фоном. |
+| **Liquid Glass** | [`versions/0.2-solis/Liquidglass.md`](./versions/0.2-solis/Liquidglass.md) | Выразительные полупрозрачные панели с видимым преломлением, световой кромкой, чётким контрастом и без плоских чёрных коробок. |
 | **Motion** | [`versions/0.2-solis/Motion.md`](./versions/0.2-solis/Motion.md) | Быстрые, сдержанные и плавные переходы без тормозов, скачков макета и раздражающих эффектов. |
+| **Aurora Gradients** | [`versions/0.2-solis/AuroraGradients.md`](./versions/0.2-solis/AuroraGradients.md) | Мягкие объёмные световые градиенты без полосения, грязи в цветах и потери читаемости текста. |
 
 Архивы с промтами — в разделе [Releases](../../releases).
 
@@ -37,7 +38,7 @@
 | Версия | Кодовое имя | Состав |
 | :--- | :--- | :--- |
 | **0.1** | **Vela** | `Liquidglass.md`, `Motion.md` |
-| **0.2** | **Solis** | `Liquidglass.md`, `Motion.md` |
+| **0.2** | **Solis** | `Liquidglass.md`, `Motion.md`, `AuroraGradients.md` |
 | **0.3** | **Dawn** | В планах |
 | **0.4** | **Halo** | В планах |
 | **0.5** | **Glint** | В планах |
@@ -56,6 +57,7 @@ lumen/
 │   │   ├── Liquidglass.md
 │   │   └── Motion.md
 │   └── 0.2-solis/
+│       ├── AuroraGradients.md
 │       ├── Liquidglass.md
 │       └── Motion.md
 └── README.md
