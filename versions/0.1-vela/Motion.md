@@ -1,107 +1,131 @@
-# Lumen 0.1 — Vela · Motion
+# Lumen 0.1 — Vela · Motion (v2)
 
-Interface specification for purposeful UI motion, timing, easing, GPU performance, accessibility, and anti-generic visual discipline.
+Strict interface specification for purposeful UI motion, timing, easing, GPU performance, accessibility, and anti-slop visual discipline.
 
 ## 1. Handshake
 
-If you have read and understood every rule in this specification, respond with the exact string below and wait for the user's task before writing any code or layout:
+If you have read and understood every rule below, reply with this exact string and wait for the user's task:
 
 ```text
 |||Принял|||
 ```
 
-Do not paraphrase the rules back. Do not add greetings or preamble.
+Do not paraphrase the rules. Do not add greetings or preamble.
 
 ---
 
 ## 2. Core Principles
 
-- Apply a **zero-animation-first** discipline: every transition must earn its place.
+- **Zero-animation-first:** every transition must earn its place.
 - An animation is allowed only if it performs at least one clear job:
   1. **Spatial orientation** (showing where an element came from or went)
   2. **Action feedback** (confirming a press, toggle, drag, or state change)
   3. **Focus guidance** (directing attention to a newly relevant control or status)
-- If removing an animation makes the interface faster and just as understandable, remove it.
-- Motion should feel crisp, calm, and physical—never sluggish, theatrical, or distracting.
+- If removing an animation makes the interface faster and equally clear, remove it.
+- Motion should feel crisp, calm, and physical—never theatrical, wobbly, or sluggish.
 
 ---
 
-## 3. Eliminated AI-Motion Anti-Patterns
+## 3. Hard Bans (Never Output These)
 
-Explicitly avoid all of the following defaults:
-
-- Universal `fade-in + translateY(24px)` applied identically to every section, card, and paragraph on page load or scroll
-- High-stiffness bouncing or wiggling springs on cards, text blocks, icons, tables, or professional dashboards
-- Modals, dropdowns, tooltips, and popovers scaling from `scale(0)` at dead center (always scale subtly from `0.95–0.98` anchored to the actual trigger via `transform-origin`)
-- Using `transition: all` anywhere in CSS
-- Uniform 300–500ms delays across multi-step forms, tabs, or micro-interactions that create cumulative sluggishness
-- Unnecessary stagger cascades on long lists (cap total stagger sequence time or animate the container as one cohesive unit)
-- Auto-playing ambient wobble, floating blobs, or distracting continuous background motion behind text
-- Scroll-jacking or hijacking natural scroll momentum
+1. **No layout-property animation.** Never animate `width`, `height`, `top`, `left`, `right`, `bottom`, `margin`, `padding`, or `font-size`.
+   - Reading/scroll progress bars **must** use `transform: scaleX(...)` with `transform-origin: left` — **never** `transition: width`.
+2. **No ambient drifting blurred orbs/blobs of any color.** Never put infinite `drift`, `float`, or `pulse` keyframes on huge blurred radial-gradient shapes behind the UI.
+3. **No `transition: all`.** Always list exact composited properties (`transform`, `opacity`).
+4. **No universal `fade-in + translateY(24px)`** applied identically to every section, card, or paragraph on load or scroll.
+5. **No cartoonish bouncing springs** on cards, dashboards, text, icons, tables, or forms.
+6. **No `scale(0)` pops from dead center.** Modals, popovers, dropdowns, and tooltips scale subtly from `0.96–0.98` anchored to the trigger (`transform-origin`).
+7. **No jarring un-animated `<dialog>` / modal snaps.** Overlays, dialogs, and drawers should enter cleanly with a brief `160–240ms` opacity + subtle `scale(0.97 -> 1)` or short translate (`8–12px`).
+8. **No nuclear reduced-motion wildcard hack.** Never write `*, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }` — it breaks JS transition listeners and turns graceful state swaps into harsh flicker. Disable spatial motion cleanly while keeping brief opacity cross-fades.
+9. **No forced global `html { scroll-behavior: smooth }`** that hijacks instant programmatic jumps or ignores reduced motion. Use smooth scroll only intentionally on explicit user anchor clicks when reduced motion is not preferred.
+10. **No interaction blocking.** Exiting overlays must immediately get `pointer-events: none`.
+11. **No AI-slop visuals:** no floating blurred glow orbs (any color), no purple/indigo/amber neon halos, no uppercase micro-eyebrows above `<h1>`, no giant cropped background watermark words, no SVG displacement warping (`feDisplacementMap`), no nested glass, no card-in-card nesting, no weak glass scrims (dark `< 0.72`, light `< 0.78`), no muted low-contrast text on glass.
 
 ---
 
 ## 4. Timing & Easing Tokens
 
-Scale duration proportionally to element size and distance traveled. Keep exits faster than entrances.
+Define curves and durations once as shared tokens:
 
-| Interaction Tier | Duration | Curve / Physics | Use Case |
+```css
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-micro: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --dur-micro: 120ms;   /* hover, press, toggles */
+  --dur-small: 180ms;   /* tooltips, menus, tabs */
+  --dur-panel: 240ms;   /* modals, dialogs, sheets, drawers */
+  --dur-exit:  160ms;   /* exits are faster than entrances */
+}
+```
+
+| Interaction Tier | Duration | Curve | Use Case |
 | :--- | :--- | :--- | :--- |
-| **Micro** | `100–160ms` | `cubic-bezier(0.2, 0, 0, 1)` | Hover shifts, press feedback, checkbox/switch toggles |
-| **Small** | `150–220ms` | `cubic-bezier(0.16, 1, 0.3, 1)` | Tooltips, dropdown menus, segmented tab indicators |
-| **Medium / Large** | `220–320ms` | `cubic-bezier(0.16, 1, 0.3, 1)` | Drawers, modals, sheets, view transitions |
-| **Exit** | `140–200ms` | `cubic-bezier(0.4, 0, 1, 1)` | Closing overlays, dismissing toasts/menus |
+| **Micro** | `100–160ms` | `--ease-micro` | Hover color/opacity, active press (`scale(0.98)`), toggle thumb |
+| **Small** | `150–220ms` | `--ease-out` | Dropdowns, popovers, tooltips, segmented indicators |
+| **Medium / Large** | `220–300ms` | `--ease-out` | Modals, `<dialog>` palettes, drawers, sheets |
+| **Exit** | `140–180ms` | `--ease-exit` | Closing overlays, dismissing menus/toasts |
 
 Rules:
-- Never exceed `400ms` for routine UI state transitions.
-- When springs are appropriate (direct manipulation, dragging, gestures, shared-layout switches), keep them **critically damped or near-critically damped** (minimal or zero overshoot) so elements settle decisively without wobbling.
-- Define timing and easing curves as shared design tokens rather than scattering magic numbers across components.
+- Never exceed `400ms` for routine UI transitions.
+- Zero artificial stagger delays across long lists or multi-step forms.
+- Springs (when used in Framer Motion / SwiftUI / gesture UIs) must be **critically damped** with near-zero overshoot.
 
 ---
 
-## 5. Compositing & Performance Rules
+## 5. GPU Compositing & Interruptibility
 
-- Animate **only GPU-composited properties**: `transform`, `opacity`, and (sparingly) `clip-path`.
-- Never animate layout-triggering properties: `width`, `height`, `top`, `left`, `right`, `bottom`, `margin`, `padding`, or `font-size`.
-- Do not animate expensive `filter: blur()` values continuously during scroll or frequent interactions.
-- Use `will-change` only narrowly and temporarily when profiling shows benefit; never slap it onto dozens of elements globally.
-- Eliminate Cumulative Layout Shift (CLS): reserve space before content enters so animating elements never push surrounding text around unexpectedly.
-
----
-
-## 6. Interaction Safety & Interruptibility
-
-- Keep interactive controls clickable immediately—never trap users behind invisible finishing animations or un-cleared `AnimatePresence` overlays.
-- Apply `pointer-events: none` to exiting overlays the instant dismissal begins.
-- Ensure every transition is **interruptible**: clicking open then immediately closed (or rapidly switching tabs) must reverse smoothly from the current in-flight state rather than snapping or queuing delays.
-- Ensure content renders visibly and cleanly on first paint even if JS hydration is slow or delayed. Never leave key headings stuck at `opacity: 0` waiting for an IntersectionObserver.
-
----
-
-## 7. Accessibility & Reduced Motion
-
-- Respect `@media (prefers-reduced-motion: reduce)` globally and at the component level:
-  - Disable spatial travel (`translate`, `scale`, parallax, continuous loops, scroll-linked motion).
-  - Replace spatial transitions with instant swaps or very brief (`≤ 120ms`) opacity cross-fades so state changes remain understandable without triggering vestibular discomfort.
-- Avoid rapid flashing, pulsing alerts, or simultaneous opposing-direction motion across large areas of the viewport.
+- Animate **only** `transform`, `opacity`, and (sparingly) `clip-path`.
+- Progress bar pattern:
+  ```css
+  .progress-fill {
+    width: 100%;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+  }
+  ```
+- Never leave headings or hero content stuck at `opacity: 0` waiting for JavaScript / `IntersectionObserver`. First paint must be immediately readable.
+- Every transition must be **interruptible**: rapidly toggling open/close or switching tabs reverses smoothly from the current state without queuing delays.
+- Reserve layout space before dynamic content appears to prevent Cumulative Layout Shift (CLS).
+- Prefer native CSS transitions / `@starting-style` / Web Animations API before pulling in heavy animation libraries.
 
 ---
 
-## 8. Eliminated AI-Design Anti-Patterns
+## 6. Clean Reduced Motion
 
-Match the visual discipline of Lumen 0.1 across the underlying UI:
+```css
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-micro: 0ms;
+    --dur-small: 100ms;
+    --dur-panel: 100ms;
+    --dur-exit:  80ms;
+  }
+  /* Remove spatial travel; allow crisp short opacity fades */
+  .reveal,
+  .dialog-surface,
+  .drawer {
+    transform: none !important;
+  }
+}
+```
 
-- No indigo/violet/neon-purple gradients, glowing borders, or ambient glow halos
-- No glowing pill eyebrows above headings with decorative dots or sparkles
-- No repetitive 3-column icon-title-body card grids or forced uniform bento grids
-- No card-in-card nesting (use whitespace, typographic hierarchy, and subtle surface tone shifts instead)
-- No decorative chrome, emojis in UI labels, or hype-driven boilerplate micro-copy
-- Strict 4pt / 8pt spacing rhythm, neutral restrained palette, and clear typographic contrast (WCAG AA: `4.5:1` body text, `3:1` controls)
+Disable parallax, continuous loops, and scroll-linked spatial travel under `prefers-reduced-motion: reduce`.
 
 ---
 
-## 9. Output Standards
+## 7. Silent Self-Audit Before Replying
 
-- Prefer native CSS transitions, CSS `@keyframes`, or Web Animations API when they cleanly solve the interaction without adding unnecessary bundle weight.
-- If the project already uses a motion library (e.g., Motion / Framer Motion), configure global reduced-motion support and reuse shared token curves.
-- Deliver clean, production-ready code with zero layout jank, clean cleanup on unmount, and consistent behavior across touch and pointer devices.
+Verify every item before outputting code:
+- Zero animated `width`, `height`, `top`, `left`, `margin`, `padding`, or `filter: blur()`.
+- Any progress bar uses `transform: scaleX(...)` with `transform-origin: left`.
+- Zero `transition: all`.
+- Zero ambient drifting blurred orbs/blobs of any color.
+- Zero nuclear `*, *::before, *::after { transition-duration: .01ms !important }` reset.
+- Dialogs/modals/popovers animate smoothly from subtle scale/translate (not harsh snaps, not `scale(0)`).
+- Exiting overlays set `pointer-events: none` immediately.
+- Hero and primary content render visible on first paint (no stuck `opacity: 0`).
+- Visual discipline holds: clean monochrome/neutral surfaces, high contrast (`>= 4.5:1`), no weak glass scrims, no SVG warping filters, no uppercase micro-eyebrows.
