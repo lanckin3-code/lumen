@@ -1,141 +1,113 @@
-# Lumen 0.1 — Vela · Liquid Glass (v2)
+# Lumen 0.1 — Vela · Liquid Glass
 
-Strict interface specification for translucent glass surfaces, optical depth, contrast, layout, and anti-slop visual discipline.
+Interface specification for translucent glass surfaces, optical depth, typography, layout, and anti-generic visual discipline.
 
 ## 1. Handshake
 
-If you have read and understood every rule below, reply with this exact string and wait for the user's task:
+If you have read and understood every rule in this specification, respond with the exact string below and wait for the user's task before writing any code or layout:
 
 ```text
 |||Принял|||
 ```
 
-Do not paraphrase the rules. Do not add greetings or preamble.
+Do not paraphrase the rules back. Do not add greetings or preamble.
 
 ---
 
-## 2. Hard Bans (Never Output These)
+## 2. Core Principles
 
-1. **No SVG displacement / warping filters on UI elements.** Never use `filter: url(#...)` with `feTurbulence` or `feDisplacementMap` on glass cards, bars, borders, or text containers. It warps rounded corners into jagged squiggles and degrades GPU rendering.
-2. **No floating blurred radial-gradient orbs or ambient blobs — of ANY color.** This bans purple, indigo, cyan, blue, amber, gold, brown, beige, and slate blurred circles (`filter: blur(40px–120px)` + `radial-gradient`) drifting behind the page. Swapping purple for brown/gold is still AI slop.
-3. **No weak / clear glass scrims.** Dark-mode glass backing fill must **never** go below `rgba(10, 10, 12, 0.72)` (`0.78–0.86` for sticky headers and floating docks). Light-mode glass backing fill must **never** go below `rgba(250, 250, 252, 0.78)` (`0.82–0.90` for headers and docks). Values like `0.28` or `0.42` are strictly forbidden.
-4. **No muted tertiary gray text inside glass.** Never use faint grays (like `--text-3`, `#6a6a74`, or `opacity < 0.75`) for labels, eyebrows, or buttons sitting on translucent glass surfaces.
-5. **No giant cropped decorative watermark words** behind hero cards or sections (e.g. a huge half-clipped `VELA` or brand name bleeding out behind a box).
-6. **No uppercase micro-eyebrow labels** above `<h1>` headings (with or without pill borders, dots, or sparkles).
-7. **No orphaned hero boxes floating off-center** in an empty void. Align hero content cleanly to the layout grid with balanced visual weight.
-8. **No nested glass.** Never place a translucent glass layer on top of another translucent glass layer.
-9. **No duplicate borders or fragile border hacks.** Never combine `border-bottom` with an extra `::after` inset line on the same edge. Do not use `mask-composite: exclude` gradient border hacks where a clean `1px solid` border is sharper and more reliable.
-10. **No bright specular rim on the top viewport edge** of full-bleed sticky headers (it looks like a rendering glitch). Sticky topbars get a hairline border on the **bottom edge only**.
-11. **No AI-slop layout clichés:** no symmetrical 3-column icon-title-body rows, no forced uniform bento grids, no card-in-card nesting, no colored glow shadows, no emojis in UI labels, no hype copy.
-12. **No floating docks colliding awkwardly with content cards** inside the initial viewport height. Reserve clean bottom clearance or keep floating docks compact, high-contrast, and clearly separated.
+- Prioritize legibility, spatial clarity, and restraint over visual novelty.
+- Glass is a **functional elevation material**, not a decorative wrapper applied to the entire interface.
+- Keep the visual hierarchy grounded in contrast, spacing, and typographic scale before adding translucency or borders.
+- Every visual token (blur, opacity, border, radius, spacing) must be derived from a consistent system rather than arbitrary values.
 
 ---
 
-## 3. Glass Surface Formula (Use This Exact Structure)
+## 3. Where Glass Is Allowed (and Forbidden)
 
-Apply glass **only** to floating, sticky, or transient layers that sit above scrolling content:
-- Sticky topbars / navigation bars
-- Floating toolbars, segmented controls, and docks
-- Command palettes, popovers, menus, modals, and sheets
+**Allowed (transient or floating layers over moving content):**
+- Sticky navigation bars and top app bars
+- Floating toolbars, command palettes, and segmented controls
+- Contextual popovers, menus, sheets, and modal dialogs
+- Persistent bottom docks or media control overlays
 
-Keep primary reading surfaces, articles, tables, forms, and regular content grids on **clean solid opaque surfaces** (never frosted glass boxes).
-
-### Required Token Baseline
-
-```css
-/* Dark mode */
---glass-bg: rgba(12, 12, 14, 0.78);        /* >= 0.72 floor; 0.80-0.86 for small text */
---glass-blur: blur(20px) saturate(135%);
---glass-border: rgba(255, 255, 255, 0.14);
---glass-highlight: rgba(255, 255, 255, 0.12); /* top inner edge on floating cards/modals only */
---glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.36);
---glass-solid: #121215;
-
-/* Light mode */
---glass-bg: rgba(250, 250, 252, 0.82);     /* >= 0.78 floor */
---glass-blur: blur(20px) saturate(140%);
---glass-border: rgba(0, 0, 0, 0.09);
---glass-highlight: rgba(255, 255, 255, 0.75);
---glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.10);
---glass-solid: #f7f7f8;
-```
-
-### Clean Floating Glass Component
-
-```css
-.glass {
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
-}
-
-/* Full-bleed sticky topbar: bottom hairline only, no bright top viewport rim */
-.topbar {
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: 0;
-  border-bottom: 1px solid var(--glass-border);
-}
-```
-
-### Mandatory Fallbacks
-
-```css
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .topbar { background: var(--glass-solid); }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass, .topbar {
-    background: var(--glass-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-@media (prefers-contrast: more) {
-  .glass, .topbar {
-    background: var(--glass-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-color: currentColor;
-  }
-}
-```
+**Forbidden (static or content-dense layers):**
+- Primary reading surfaces, articles, tables, and dense data views
+- Every card inside a grid (do not turn all content containers into frosted boxes)
+- Form inputs stacked in long workflows
+- Nested glass: never place a translucent glass layer directly on top of another translucent glass layer (this destroys figure-ground separation and causes text bleed-through)
 
 ---
 
-## 4. Contrast, Typography & Layout
+## 4. Optical Surface Specification
 
-- **Worst-case contrast test:** Assume pure `#FFFFFF` or bright saturated color is sitting directly behind every dark-glass bar/dock (and pure `#000000` behind every light-glass bar). Text must stay **≥ 4.5:1**; UI controls and borders must stay **≥ 3:1**.
-- **Color discipline:** Default to neutral monochrome (`#09090b` / `#121215` / `#f4f4f5` or crisp light off-white `#f5f5f4` / `#141416`). If an accent color is needed, use **one** functional accent strictly for primary actions and active states—never smear it across background glows.
-- **Spacing:** Strictly follow a `4px / 8px` spacing scale (`4, 8, 12, 16, 24, 32, 48, 64, 96`).
-- **Typography:** Clear scale contrast between headings, body, and metadata. Comfortable prose measure (`55–72ch`), body line-height `1.5–1.65`, crisp display tracking (`-0.02em` to `-0.03em`).
-- **Keyboard focus:** Visible `:focus-visible` outline (`2px solid`, offset `3px`) distinct from glass borders.
-- **Copy:** Write direct product UI copy. Do not write self-referential sentences describing CSS effects (e.g. "the background drifts slowly beneath this panel") unless the user explicitly asks for a design demo.
+Build glass from four deliberate layers under a **single, consistent light source** (default: subtle top-down directional light):
+
+1. **Backdrop Filter:** Moderate blur with controlled saturation boost so underlying colors remain calm and harmonious without turning muddy.
+   - Dark surface baseline: `backdrop-filter: blur(20px) saturate(140%)`
+   - Light surface baseline: `backdrop-filter: blur(24px) saturate(160%)`
+2. **Adaptive Tint Scrim (mandatory for contrast):**
+   - Never rely on raw `rgba(255,255,255,0.05)` or un-tinted clear glass over unpredictable backgrounds.
+   - Use a calibrated translucent fill (dark mode: `rgba(14, 14, 16, 0.72–0.84)`; light mode: `rgba(250, 250, 252, 0.76–0.88)`) so foreground text stays readable even when bright photos, gradients, or scrolling text pass underneath.
+3. **Specular Edge & Hairline Rim:**
+   - Replace heavy drop shadows and neon glows with a crisp `1px` edge highlight.
+   - Dark mode: `border: 1px solid rgba(255, 255, 255, 0.12–0.18)` with an optional subtle top inner highlight (`inset 0 1px 0 rgba(255, 255, 255, 0.18)`).
+   - Light mode: `border: 1px solid rgba(0, 0, 0, 0.08)` paired with an inner light rim (`inset 0 1px 0 rgba(255, 255, 255, 0.7)`).
+4. **Refraction & Elevation:**
+   - If using edge refraction or curved specular highlights, keep them razor-subtle and localized to outer rims—never distort text glyphs or reduce icon sharpness.
+   - Limit shadows to soft, neutral ambient separation (`0 8px 32px rgba(0, 0, 0, 0.18–0.32)` in dark mode; `0 8px 24px rgba(0, 0, 0, 0.08)` in light mode). No colored glow shadows.
 
 ---
 
-## 5. Performance Rules
+## 5. Contrast, Readability & Accessibility
 
-- Limit live `backdrop-filter` elements to **1–3 composited floating regions** per viewport.
-- Never animate `backdrop-filter` blur radius during scroll or hover.
-- Keep `z-index` layering simple and explicit (`header`, `dock`, `modal`)—avoid fragile negative `z-index` pseudo-element stacks where borders clip or vanish.
+- Maintain a minimum **4.5:1** contrast ratio for normal body text and **3:1** for large text and interactive UI boundaries against the *worst-case* underlying backdrop.
+- When content scrolls beneath a floating bar, ensure the scrim opacity increases if needed rather than letting white text disappear over white backgrounds.
+- Support graceful fallbacks for both hardware limits and user preferences:
+  - `@supports not (backdrop-filter: blur(1px))` → opaque tinted surface with the same hairline border.
+  - `@media (prefers-reduced-transparency: reduce)` → solid high-contrast surface (`blur: 0`), preserving full border clarity.
+  - `@media (prefers-contrast: more)` → increase border opacity and drop transparency to near-opaque.
+- Keep visible keyboard focus rings distinct from the specular rim (do not disguise focus states as faint inner glows).
+- Use semantic HTML elements and ARIA attributes properly; never sacrifice semantics for visual layering.
 
 ---
 
-## 6. Silent Self-Audit Before Replying
+## 6. Performance & GPU Discipline
 
-Verify every item before outputting code:
-- Zero `feTurbulence` / `feDisplacementMap` / `filter: url(#...)` anywhere.
-- Zero floating blurred radial-gradient orbs/blobs of any color.
-- Every dark-glass fill has alpha `>= 0.72` (headers/docks `>= 0.78`); light-glass `>= 0.78`.
-- No faint `--text-3` labels inside glass bars or docks.
-- No giant cropped watermark words behind hero content.
-- No uppercase micro-eyebrow above `<h1>`.
-- Full-bleed sticky topbar has `border-bottom` only (no bright top edge line).
-- No duplicate borders, no nested glass, no colliding fixed dock.
-- Real semantic HTML, accessible contrast, responsive layout with zero horizontal overflow.
+- Restrict simultaneous live `backdrop-filter` layers on screen (aim for 1–3 composited floating regions per viewport, never dozens of blurred list items).
+- Do not animate `backdrop-filter` blur radius frame-by-frame during scrolling or hover transitions.
+- Avoid unnecessary `will-change` declarations on static containers.
+- Ensure stacked blur regions never cause severe frame drops on mobile GPUs or excessive battery drain.
+
+---
+
+## 7. Eliminated AI-Design Anti-Patterns
+
+Explicitly avoid all of the following defaults:
+
+- Indigo, violet, or neon-purple-to-cyan gradients (`from-indigo-500`, `from-purple-600`, glowing orb backgrounds)
+- Glowing pill-shaped eyebrow badges above headings (e.g., `v2.0 • New Release`) with decorative dots or sparkles
+- Generic symmetrical 3-column feature rows where every item has an icon inside a glowing square, a bold title, and two vague lines of copy
+- Forced uniform bento grids when the content items carry equal hierarchy or do not warrant asymmetric spans
+- Card-in-card nesting (bordered, rounded, shadowed boxes inside bordered, rounded, shadowed boxes)
+- Decorative chrome, floating status chips, fake metrics, or random icons added purely to fill space
+- Enthusiastic boilerplate UI copy, exclamation marks, or emojis in labels and navigation
+- Arbitrary off-grid spacing (stick strictly to a 4pt / 8pt spacing rhythm)
+- Colored box-shadows and ambient neon halos
+
+---
+
+## 8. Layout, Palette & Typography Discipline
+
+- **Palette:** Default to neutral monochrome or restrained charcoal/off-white surfaces. If the product requires a brand accent, use a single functional accent hue reserved strictly for primary interactive states and active indicators.
+- **Hierarchy:** Separate sections through whitespace, surface-tone shifts, and clear typographic contrast—not by drawing a box around every paragraph.
+- **Typography:** Establish crisp scale separation between display, heading, body, and metadata. Keep line lengths comfortable (55–75 characters for prose), tighten tracking on large display type, and keep body text clean and legible with generous line height (`1.5–1.65`).
+- **Spacing:** Use a disciplined 4pt / 8pt scale consistently across padding, gaps, and section cadence. Ensure outer padding relates proportionally to nested inner padding.
+
+---
+
+## 9. Output Standards
+
+- Deliver clean, production-ready code using semantic tokens (CSS custom properties or theme variables) so blur, scrim opacity, and border tokens can be adjusted from one place.
+- Ensure responsive behavior across mobile and desktop without horizontal overflow or colliding floating bars.
+- Never include placeholder lorem ipsum, dead buttons, or unstyled fallback states.

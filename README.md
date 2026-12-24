@@ -16,8 +16,8 @@
 
 | Промт | Файл | Результат |
 | :--- | :--- | :--- |
-| **Liquid Glass** | [`versions/0.1-vela/Liquidglass.md`](./versions/0.1-vela/Liquidglass.md) | Чистые полупрозрачные панели и навигация, на которых текст всегда остаётся контрастным и не сливается с фоном. |
-| **Motion** | [`versions/0.1-vela/Motion.md`](./versions/0.1-vela/Motion.md) | Быстрые, сдержанные и плавные переходы без тормозов, скачков макета и раздражающих эффектов. |
+| **Liquid Glass** | [`versions/0.2-solis/Liquidglass.md`](./versions/0.2-solis/Liquidglass.md) | Чистые полупрозрачные панели и навигация, на которых текст всегда остаётся контрастным и не сливается с фоном. |
+| **Motion** | [`versions/0.2-solis/Motion.md`](./versions/0.2-solis/Motion.md) | Быстрые, сдержанные и плавные переходы без тормозов, скачков макета и раздражающих эффектов. |
 
 Архивы с промтами — в разделе [Releases](../../releases).
 
@@ -37,7 +37,7 @@
 | Версия | Кодовое имя | Состав |
 | :--- | :--- | :--- |
 | **0.1** | **Vela** | `Liquidglass.md`, `Motion.md` |
-| **0.2** | **Solis** | В планах |
+| **0.2** | **Solis** | `Liquidglass.md`, `Motion.md` |
 | **0.3** | **Dawn** | В планах |
 | **0.4** | **Halo** | В планах |
 | **0.5** | **Glint** | В планах |
@@ -52,7 +52,10 @@ lumen/
 ├── assets/
 │   └── banner.jpg
 ├── versions/
-│   └── 0.1-vela/
+│   ├── 0.1-vela/
+│   │   ├── Liquidglass.md
+│   │   └── Motion.md
+│   └── 0.2-solis/
 │       ├── Liquidglass.md
 │       └── Motion.md
 └── README.md
