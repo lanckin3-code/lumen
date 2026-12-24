@@ -9,7 +9,6 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/версия-0.1%20Vela-0a0a0a?style=flat-square&labelColor=1f1f1f" alt="Версия 0.1 Vela" />
   <img src="https://img.shields.io/badge/промты-English-0a0a0a?style=flat-square&labelColor=1f1f1f" alt="Промты на английском" />
   <img src="https://img.shields.io/badge/стиль-Monochrome%20%2F%20No%20Roleplay-0a0a0a?style=flat-square&labelColor=1f1f1f" alt="Без ролевых игр" />
 </p>
@@ -28,18 +27,20 @@
 
 ---
 
-## Текущий релиз: `0.1 — Vela`
+## Промты
 
 | Промт | Файл | Что делает |
 | :--- | :--- | :--- |
 | **Liquid Glass** | [`versions/0.1-vela/Liquidglass.md`](./versions/0.1-vela/Liquidglass.md) | Полупрозрачные поверхности с адаптивным контрастом, единым источником света, запретом вложенного стекла и защитой производительности. |
 | **Motion** | [`versions/0.1-vela/Motion.md`](./versions/0.1-vela/Motion.md) | Принцип *zero-animation-first*, тайминги по масштабу элементов, GPU-свойства (`transform`/`opacity`), прерываемость и `prefers-reduced-motion`. |
 
+Готовые архивы с промтами доступны в разделе [Releases](../../releases).
+
 ---
 
 ## Как использовать
 
-1. Откройте нужный файл из релиза [`0.1 — Vela`](./versions/0.1-vela/).
+1. Скачайте архив из раздела [Releases](../../releases) или откройте нужный `.md`-файл в репозитории.
 2. Скопируйте содержимое целиком и отправьте ИИ в системный промт или первым сообщением.
 3. Дождитесь ответа:
    ```text
@@ -49,7 +50,7 @@
 
 ---
 
-## Какие проблемы ИИ-дизайна убирает `0.1 — Vela`
+## Какие проблемы ИИ-дизайна убирает Lumen
 
 - **Шаблонная палитра и «AI slop»** — запрет на `indigo/purple/cyan`-градиенты, неоновые свечения, светящиеся бейджи-брови с точками и эмодзи в UI.
 - **Плохая архитектура** — запрет на бессмысленные bento-сетки, одинаковые ряды из 3 карточек и вложенность «карточка в карточке».
@@ -63,7 +64,7 @@
 
 | Версия | Кодовое имя | Статус |
 | :--- | :--- | :--- |
-| **0.1** | **Vela** | **Актуальная** — `Liquidglass.md`, `Motion.md` |
+| **0.1** | **Vela** | `Liquidglass.md`, `Motion.md` |
 | **0.2** | **Solis** | В планах |
 | **0.3** | **Dawn** | В планах |
 | **0.4** | **Halo** | В планах |
