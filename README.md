@@ -16,7 +16,7 @@
 
 | Промт | Файл | Результат |
 | :--- | :--- | :--- |
-| **Lumen** | [`versions/0.6-lyra/Lumen.md`](./versions/0.6-lyra/Lumen.md) | Единый файл под любой стиль: оптическое стекло с реальным преломлением (iOS / WebGL), живая физика Motion, Aurora-градиенты и тёплый Material 3 без грязных фонов. |
+| **Lumen** | [`versions/0.8-nova/Lumen.md`](./versions/0.8-nova/Lumen.md) | Крупный универсальный промт: понимание задачи с полуслова, живой 5-слойный Motion без мигания, тёплый Material 3 без лишних рамок, реальное преломляющее стекло и чистые палитры. |
 
 Архивы с промтами — в разделе [Releases](../../releases).
 
@@ -41,6 +41,7 @@
 | **0.4** | **Halo** | `Liquidglass.md`, `Motion.md`, `AuroraGradients.md`, `Material3.md` |
 | **0.5** | **Glint** | `Lumen.md` (все стили в одном файле) |
 | **0.6** | **Lyra** | `Lumen.md` (оптическая линза с преломлением + чистые палитры) |
+| **0.8** | **Nova** | `Lumen.md` (крупное обновление: протокол исполнения задачи + фиксы Motion / M3 / Liquid Glass) |
 
 ---
 
@@ -70,7 +71,9 @@ lumen/
 │   │   └── Motion.md
 │   ├── 0.5-glint/
 │   │   └── Lumen.md
-│   └── 0.6-lyra/
+│   ├── 0.6-lyra/
+│   │   └── Lumen.md
+│   └── 0.8-nova/
 │       └── Lumen.md
 └── README.md
 ```
