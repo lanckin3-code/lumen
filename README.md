@@ -16,10 +16,7 @@
 
 | Промт | Файл | Результат |
 | :--- | :--- | :--- |
-| **Liquid Glass** | [`versions/0.4-halo/Liquidglass.md`](./versions/0.4-halo/Liquidglass.md) | Настоящее преломляющее стекло на уровне линзы (геометрия, дисперсия, Fresnel-блик) или чистый CSS-вариант без артефактов. |
-| **Motion** | [`versions/0.4-halo/Motion.md`](./versions/0.4-halo/Motion.md) | Живая пружинная физика, плавные перетекающие индикаторы, тактильные нажатия и чистая минималистичная подача. |
-| **Aurora Gradients** | [`versions/0.4-halo/AuroraGradients.md`](./versions/0.4-halo/AuroraGradients.md) | Мягкие объёмные световые градиенты без полосения, резких стыков между секциями и потери читаемости. |
-| **Material 3** | [`versions/0.4-halo/Material3.md`](./versions/0.4-halo/Material3.md) | Тёплый Material Design 3 без холодного фиолетового: терракота, крем, янтарь и эспрессо с полным набором компонентов и состояний. |
+| **Lumen** | [`versions/0.5-glint/Lumen.md`](./versions/0.5-glint/Lumen.md) | Один универсальный файл для любого стиля: заметное iOS-стекло, живые анимации на скролл и наведение, объёмные Aurora-градиенты и тёплый Material 3. |
 
 Архивы с промтами — в разделе [Releases](../../releases).
 
@@ -42,7 +39,7 @@
 | **0.2** | **Solis** | `Liquidglass.md`, `Motion.md`, `AuroraGradients.md` |
 | **0.3** | **Dawn** | `Liquidglass.md`, `Motion.md`, `AuroraGradients.md`, `Material3.md` |
 | **0.4** | **Halo** | `Liquidglass.md`, `Motion.md`, `AuroraGradients.md`, `Material3.md` |
-| **0.5** | **Glint** | В планах |
+| **0.5** | **Glint** | `Lumen.md` (все стили в одном файле) |
 | **0.6** | **Lyra** | В планах |
 
 ---
@@ -66,10 +63,12 @@ lumen/
 │   │   ├── Liquidglass.md
 │   │   ├── Material3.md
 │   │   └── Motion.md
-│   └── 0.4-halo/
-│       ├── AuroraGradients.md
-│       ├── Liquidglass.md
-│       ├── Material3.md
-│       └── Motion.md
+│   ├── 0.4-halo/
+│   │   ├── AuroraGradients.md
+│   │   ├── Liquidglass.md
+│   │   ├── Material3.md
+│   │   └── Motion.md
+│   └── 0.5-glint/
+│       └── Lumen.md
 └── README.md
 ```
