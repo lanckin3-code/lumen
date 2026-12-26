@@ -150,6 +150,19 @@ Model layout craft directly after the **`m3.material.io`** Expressive system—b
 
 Alternate warm accents: **Golden Honey** (`#ffbe42` dark / `#b86800` light) · **Warm Rose** (`#ff848c` dark / `#ba3845` light).
 - **Layout & Hierarchy:** Pair a clean `28px` hero intro card (`surface-container-low`) side-by-side with a rich sculptural `28px` visual/media card (`surface-container-high` + bold layered warm gradients/SVGs). Below it, use asymmetric 2- or 3-column tonal cards separated strictly by surface steps (`low` / `container` / `high`)—no `1px` borders on filled cards.
+- **M3 Expressive Organic & Cookie Shapes (`https://m3.material.io/styles/shape/overview`):** Never use boring squares or emojis for badges, avatars, illustrations, or hero visual containers—incorporate M3 Expressive shapes (`Cookie4Sided`, `Clover4Leaf`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Arch`, `Sunny`, `Pill`). Generate puffy scalloped cookies cleanly in SVG using:
+  ```js
+  // viewBox="0 0 100 100" (e.g. Cookie4: lobes=4,baseR=34,amp=11; Clover4: 4,24,21; Cookie7: 7,38,8; Cookie9: 9,40,6.5; Cookie12: 12,41,5.5)
+  function m3CookiePath(lobes, baseR = 38, amp = 8, steps = 160) {
+    const pts = [];
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * Math.PI * 2 - Math.PI / 2;
+      const r = baseR + amp * Math.pow(Math.abs(Math.cos((lobes * a) / 2)), 0.85);
+      pts.push([50 + r * Math.cos(a), 50 + r * Math.sin(a)]);
+    }
+    return "M" + pts.map(p => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(" L") + " Z";
+  }
+  ```
 - **M3 Mechanics:** `8px` chips (`✓` on active filter), `12–20px` cards, `16px` FAB & `56×32` rail pill, `28px` dialogs, `8%` hover / `12%` active state layers, `48px` hit targets, crisp `2px` monochrome icons.
 
 ---
