@@ -48,8 +48,8 @@ No greetings, no summary, no extra text.
   - `WRONG:` Calling `renderChat()` / overwriting `container.innerHTML` on every `setInterval` streaming tick or on button clicks (wipes DOM, flickers unclosed ```` ``` ```` code fences, re-triggers entry animations).
   - `RIGHT:` Patch **only** the active message node or toggled button/card class in-place. Leave all sibling DOM nodes untouched.
 - **SCROLLING TEXT UNDER FLOATING BARS:**
-  - `WRONG:` Putting bare `rgba(255,255,255,0.06)` + `blur(1.5px)` over sharp scrolling text (double-vision letters cutting straight through dock icons).
-  - `RIGHT:` Add a soft viewport scroll-edge fade (`mask-image` or top/bottom gradient scrim) **plus** an adaptive tinted backing (`rgba(14,15,19,0.72)` dark / `rgba(255,255,255,0.78)` light) whenever floating controls sit over scrollable body copy (`≥ 4.5:1` contrast guaranteed).
+  - `WRONG:` Putting bare `rgba(255,255,255,0.06)` + `blur(1.5px)` over sharp scrolling text (double-vision letters cutting straight through dock icons) **OR** painting floating glass with `0.64–0.85` flat opaque tint when a scroll mask already hides text underneath (kills refraction completely!).
+  - `RIGHT:` Put a soft `mask-image` scroll-edge fade on the scroll container so scrolling text disappears *before* entering floating bars — keeping glass translucent (`u_tint.a = 0.16–0.26`) with crisp `≥ 4.5:1` legibility. Only raise backing opacity (`0.50–0.62` dark / `0.58–0.70` light) when a floating bar overlaps *unfaded* high-contrast text.
 
 ---
 
@@ -64,9 +64,12 @@ No greetings, no summary, no extra text.
   - **NEVER** WRITE A FAKE `webgl2` BACKGROUND WITH HARDCODED `vec2(0.0, 0.43)` RECTS OR `exp(-abs(d) * 85.0)` GLOWING OUTLINES THAT DO NOT REFRACT `u_bgTex`!
   - **NEVER** PUT GLASS ON BODY CARDS, ARTICLE BLOCKS, OR CHAT MESSAGE BUBBLES (Apple HIG: `developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass`). GLASS BELONGS **ONLY** ON FLOATING NAVIGATION BARS, DOCKS, TAB BARS, AND FLOATING CONTROLS.
   - **NEVER** ADD DRAGGABLE TEST BOXES, DEMO STRIPES, OR COPY DESCRIBING THE EFFECT!
+  - **NEVER** TILE SMALL REPEATING PATTERNS (`256x128` BRICKS, TILES, CHECKERBOARDS, DOTS, STRIPES, HATCHES, WOOD GRAIN, OR WALLPAPERS) INTO `u_bgTex` BEHIND BODY COPY!
+  - **NEVER** DROWN GLASS IN `0.64–0.85` OPAQUE TINT (TURNS IT INTO A FLAT DEAD SLAB) AND **NEVER** DRAW A HARSH `+1.0` CHALKY WHITE `1px` WIREFRAME OUTLINE ON DARK BACKGROUNDS!
 
-- **STEP 1 — REAL BACKGROUND TEXTURE (`u_bgTex`):**
-  - RENDER THE PRODUCT'S OWN CLEAN, CRISP BACKGROUND VISUAL (SUBTLE PRODUCT ART, PHOTO-STYLE BANDS, COLOR COMPOSITION, OR PROCEDURAL SCENE) INTO AN OFFSCREEN 2D `<canvas>` (OR FBO) AND UPLOAD TO `gl.TEXTURE_2D`.
+- **STEP 1 — CLEAN, FULL-RESOLUTION `u_bgTex` (NO TILED WALLPAPER!):**
+  - DRAW AT FULL SCREEN RESOLUTION (`canvas.width × canvas.height`), **NEVER** A SMALL REPEATED TILE.
+  - KEEP THE CANVAS CALM AND NEUTRAL (`#F6F5F2` / `#FFFFFF` LIGHT OR `#141416` / `#1A1A1D` DARK) WITH **LARGE, LOW-FREQUENCY TONAL WASHES** (SOFT WARM DAYLIGHT / COOL SLATE GRADIENTS) AND 1–3 SUBTLE LARGE-SCALE ARCHITECTURAL PLANES OR PRODUCT VISUALS NEAR FLOATING BARS/EDGES — SO GLASS HAS RICH SMOOTH FORMS TO BEND OPTICALLY WHILE READING AREAS STAY SPOTLESS.
   - SET `gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);`
   - SET `TEXTURE_MIN_FILTER = gl.LINEAR`, `TEXTURE_MAG_FILTER = gl.LINEAR`, `TEXTURE_WRAP_S = gl.CLAMP_TO_EDGE`, `TEXTURE_WRAP_T = gl.CLAMP_TO_EDGE`.
   - **DO NOT** BLUR `u_bgTex`! GLASS INTERIOR MUST STAY **100% RAZOR-SHARP (`0px` MUD)**.
@@ -92,35 +95,37 @@ No greetings, no summary, no extra text.
   - `lensHeight(d, bezel)` = `pow(max(1.0 - (1.0 - t)^4, 0.0), 0.25)` WHERE `t = clamp(-d / max(bezel, 1.0), 0.0, 1.0)` — STEEP CURVE AT `t = 0`, FLAT ZERO-SLOPE INTERIOR AT `t = 1` (**0.00px DISTORTION INSIDE**).
   - SAMPLE `dL, dR, dD, dU` ONCE AT `e = max(1.0, 1.25 * u_dpr)` AND REUSE FOR BOTH `gradH` AND `outDir`. CLAMP `slope` TO `[-2.2, 2.2]`.
 
-- **STEP 5 — SNELL REFRACTION & CHROMATIC RGB DISPERSION:**
+- **STEP 5 — SNELL REFRACTION, RGB DISPERSION & SUBTLE VIBRANCY:**
   - `vec3 I = vec3(0.0, 0.0, -1.0);` `vec3 N = normalize(vec3(slope, 1.0));`
-  - REFRACT `R`, `G`, `B` WITH IORs `1.0 / 1.40`, `1.0 / 1.48`, `1.0 / 1.56` TIMES `36.0 * u_dpr`.
-  - `clamp(uv, 0.001, 0.999)` BEFORE SINGLE-TAP `texture(u_bgTex, uv)`. **ZERO BLUR LOOP!**
+  - REFRACT `R`, `G`, `B` WITH IORs `1.0 / 1.42`, `1.0 / 1.48`, `1.0 / 1.54` TIMES `30.0 * u_dpr`.
+  - `clamp(uv, 0.001, 0.999)` BEFORE SINGLE-TAP `texture(u_bgTex, uv)`. **ZERO BLUR LOOP!** BOOST SATURATION SLIGHTLY (`mix(vec3(luma), refr, 1.16)`) SO COLORS BEHIND GLASS LOOK CLEAR AND RICH.
 
-- **STEP 6 — FRESNEL RIM, SPECULAR HIGHLIGHT & CONTACT SHADOW:**
-  - `vec2 L = normalize(vec2(-0.65, 0.76));` (TOP-LEFT IN GL COORDS).
-  - `1–2px` EDGE RIM + TOP-LEFT SPECULAR + SUBTLE BOTTOM-RIGHT BOUNCE + FRESNEL BEVEL + SOFT DIRECTIONAL SHADOW (`mapScene(fragPx + vec2(0.0, 9.0 * u_dpr))` WITH `smoothstep(72.0 * u_dpr, 0.0, dShadow)`).
+- **STEP 6 — DIMENSIONAL 3D RIM, `u_isDark` SPECULAR & SOFT SHADOW (NO WIREFRAME!):**
+  - PASS `uniform float u_isDark;` (`1.0` DARK, `0.0` LIGHT). SCALE SPECULAR BY `specScale = mix(0.62, 0.34, u_isDark)` SO DARK-MODE GLASS NEVER GETS A HARSH CHALKY WHITE WIRE OUTLINE!
+  - `vec2 L = normalize(vec2(-0.58, 0.81));` (TOP-LEFT IN GL COORDS).
+  - BLEND SOFT BEVEL RIM (`rimSoft`), FINE EDGE (`rimFine * 0.14`), FRESNEL (`pow(1.0 - max(N.z, 0.0), 2.4)`), SUBTLE BOTTOM-RIGHT INTERNAL THICKNESS SHADE (`innerDark`), AND A DUAL-LAYER SOFT CONTACT SHADOW (`exp(-d/18)*0.72 + exp(-d/6)*0.28` WITH `smoothstep(72.0 * u_dpr, 0.0, dShadow)`).
   - CHECK `COMPILE_STATUS` AND `LINK_STATUS` SO SHADER ERRORS NEVER FAIL SILENTLY.
 
-- **STEP 7 — TEXT-HEAVY APPS (CHAT, DOCS, DASHBOARDS):**
+- **STEP 7 — TEXT-HEAVY APPS & SCROLL CONTAINERS (`mask-image` + LOW TINT!):**
   - WEBGL2 CANNOT READ LIVE DOM TEXT PIXELS (BROWSER SECURITY).
-  - KEEP `#lg-canvas` RUNNING REAL WEBGL2 SDF BEVEL/OPTICS BEHIND FLOATING BARS ON THE PRODUCT BACKGROUND, KEEP `backdrop-filter: blur(0px–1px)` MAX, **AND** PROTECT READABILITY (`≥ 4.5:1`) OVER SCROLLING DOM TEXT WITH AN EDGE SCROLL-FADE (`mask-image` / SCRIM) + ADAPTIVE `u_tint.a` (`0.64–0.78`). ON CLEAR NON-TEXT AREAS KEEP `u_tint.a` LOW (`0.08–0.18`). IN **REACT**, USE `@specy/liquid-glass` (`roughness: 0.02–0.06`).
+  - **ALWAYS** PUT A `mask-image` SCROLL-EDGE FADE ON THE SCROLL CONTAINER SO SCROLLING TEXT DISAPPEARS *BEFORE* ENTERING FIXED FLOATING BARS — THAT LETS `u_tint.a` STAY **LOW (`0.16–0.26`)** SO REAL REFRACTION SHINES ON **BOTH** LIGHT AND DARK MODE WITH `≥ 4.5:1` TEXT CONTRAST!
+  - KEEP `backdrop-filter: blur(0px–1px)` MAX. ONLY USE HIGHER `u_tint.a` (`0.50–0.62`) IF A BAR OVERLAPS *UNFADED* SCROLLING TEXT. IN **REACT**, USE `@specy/liquid-glass` (`roughness: 0.02–0.06`).
 
 - **STEP 8 — VERIFIED REFERENCE FRAGMENT SHADER (`#version 300 es`, COPY & WIRE):**
 
 ```glsl
 #version 300 es
 precision highp float;
-in vec2 v_uv;
 out vec4 fragColor;
 
 uniform sampler2D u_bgTex;
 uniform vec2 u_res;
 uniform float u_dpr;
+uniform float u_isDark;    // 1.0 dark, 0.0 light
 uniform int u_count;
 uniform vec4 u_rects[8];   // xy = center px (bottom-left), zw = halfSize px
 uniform float u_radii[8];  // corner radius px
-uniform vec4 u_tint;       // rgb + alpha (0.08–0.18 clear background, 0.64–0.78 over scrolling copy)
+uniform vec4 u_tint;       // rgb + alpha (0.16–0.26 with scroll mask-image; 0.08–0.18 clear bg)
 
 float sdRoundBox(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
@@ -146,18 +151,22 @@ float lensHeight(float d, float bezel) {
 }
 
 void main() {
-  vec2 fragPx = v_uv * u_res;
-  vec3 bgCol = texture(u_bgTex, v_uv).rgb;
+  vec2 fragPx = gl_FragCoord.xy;
+  vec2 uv = fragPx / u_res;
+  vec3 bgCol = texture(u_bgTex, uv).rgb;
   if (u_count == 0) { fragColor = vec4(bgCol, 1.0); return; }
 
   float minHalf = 1e6;
   float d = mapScene(fragPx, minHalf);
   if (d > 84.0 * u_dpr) { fragColor = vec4(bgCol, 1.0); return; }
 
-  float bezel = clamp(minHalf * 0.65, 8.0 * u_dpr, 26.0 * u_dpr);
+  float bezel = clamp(minHalf * 0.72, 10.0 * u_dpr, 26.0 * u_dpr);
   float tmp = 0.0;
-  float dShadow = mapScene(fragPx + vec2(0.0, 9.0 * u_dpr), tmp);
-  float shadow = exp(-max(dShadow, 0.0) / (18.0 * u_dpr)) * smoothstep(72.0 * u_dpr, 0.0, dShadow) * 0.22;
+  float dShadow = mapScene(fragPx + vec2(0.0, 8.0 * u_dpr), tmp);
+  float shAmt = mix(0.14, 0.34, u_isDark);
+  float shadow = (exp(-max(dShadow, 0.0) / (18.0 * u_dpr)) * 0.72
+                + exp(-max(dShadow, 0.0) / (6.0 * u_dpr)) * 0.28)
+                * smoothstep(72.0 * u_dpr, 0.0, dShadow) * shAmt;
 
   float aa = smoothstep(1.0, -1.0, d);
   vec3 outCol = mix(bgCol, vec3(0.0), shadow * (1.0 - aa));
@@ -174,23 +183,31 @@ void main() {
   vec2 slope = clamp(-gradH * (bezel * 1.15), vec2(-2.2), vec2(2.2));
   vec3 N = normalize(vec3(slope, 1.0));
   vec3 I = vec3(0.0, 0.0, -1.0);
-  float s = 36.0 * u_dpr;
+  float s = 30.0 * u_dpr;
 
   vec3 refr = vec3(
-    texture(u_bgTex, clamp((fragPx + refract(I, N, 1.0 / 1.40).xy * s) / u_res, 0.001, 0.999)).r,
+    texture(u_bgTex, clamp((fragPx + refract(I, N, 1.0 / 1.42).xy * s) / u_res, 0.001, 0.999)).r,
     texture(u_bgTex, clamp((fragPx + refract(I, N, 1.0 / 1.48).xy * s) / u_res, 0.001, 0.999)).g,
-    texture(u_bgTex, clamp((fragPx + refract(I, N, 1.0 / 1.56).xy * s) / u_res, 0.001, 0.999)).b
+    texture(u_bgTex, clamp((fragPx + refract(I, N, 1.0 / 1.54).xy * s) / u_res, 0.001, 0.999)).b
   );
+  float luma = dot(refr, vec3(0.2126, 0.7152, 0.0722));
+  refr = clamp(mix(vec3(luma), refr, 1.16), 0.0, 1.0);
 
   vec2 outDir = normalize(vec2(dR - dL, dU - dD) + 1e-5);
-  vec2 L = normalize(vec2(-0.65, 0.76));
-  float rim = smoothstep(2.4 * u_dpr, 0.0, abs(d));
-  float spec = pow(max(dot(outDir, L), 0.0), 2.0) * rim * 0.85
-             + pow(max(dot(outDir, -L), 0.0), 3.0) * rim * 0.42
-             + pow(1.0 - max(N.z, 0.0), 3.0) * smoothstep(bezel, 0.0, -d) * 0.24
-             + smoothstep(1.4 * u_dpr, 0.0, abs(d)) * 0.28;
+  vec2 L = normalize(vec2(-0.58, 0.81));
+  float rimSoft = smoothstep(3.2 * u_dpr, 0.0, abs(d)) * smoothstep(-0.6, 0.5, d + 1.0);
+  float rimFine = smoothstep(1.25 * u_dpr, 0.0, abs(d));
+  float fresnel = pow(1.0 - max(N.z, 0.0), 2.4) * smoothstep(bezel, 0.0, -d);
 
-  vec3 glassCol = mix(refr, u_tint.rgb, u_tint.a) + vec3(spec);
+  float tl = pow(max(dot(outDir, L), 0.0), 2.0);
+  float br = pow(max(dot(outDir, -L), 0.0), 2.6);
+  float specScale = mix(0.62, 0.34, u_isDark);
+  float specLight = (tl * rimSoft * 0.75 + br * rimSoft * 0.30 + fresnel * 0.28 + rimFine * 0.14) * specScale;
+
+  float innerDark = smoothstep(bezel * 0.7, 0.0, -d) * max(dot(outDir, vec2(0.0, -1.0)), 0.0) * mix(0.05, 0.10, u_isDark);
+  vec3 tintMix = mix(refr, u_tint.rgb, u_tint.a);
+  vec3 glassCol = clamp(tintMix * (1.0 - innerDark) + vec3(specLight), 0.0, 1.0);
+
   fragColor = vec4(mix(outCol, glassCol, aa), 1.0);
 }
 ```
@@ -241,7 +258,7 @@ void main() {
 4. Are gridline backgrounds, toxic neon/navy/purple palettes, emojis, `transition: all`, and `opacity: 0` traps completely absent?
 5. If syntax highlighting exists, does it use a **single-pass** tokenizer (never corrupting `class="tok-..."`)?
 6. Do streaming updates and `like`/`play`/`filter` toggles patch DOM in-place without rewriting `innerHTML`?
-7. If Liquid Glass was requested: is WebGL2 SDF **actually** sampling & refracting `u_bgTex` via `getBoundingClientRect()` (NOT hardcoded outlines, NOT 2D canvas, NOT `blur(8px–30px)`)?
-8. Do floating bars over scrolling body text have a viewport edge fade + adaptive backing (`≥ 4.5:1`)?
+7. If Liquid Glass was requested: is `u_bgTex` drawn at **full screen resolution** with calm large-scale tonal planes (ZERO tiled brick/dot/stripe wallpaper!)? Is WebGL2 SDF refracting `u_bgTex` via `getBoundingClientRect()` with `u_isDark`-scaled soft specular (NO chalky white wireframe outline, NO `0.64–0.85` opaque slab tint, NO `blur(8px–30px)`)?
+8. Do scroll containers under floating bars use a `mask-image` scroll-edge fade so `u_tint.a` stays low (`0.16–0.26`) while keeping `≥ 4.5:1` readability?
 9. If Motion was requested: does it use neutral ChatGPT calm (`#FFFFFF`/`#F9F9F9` or `#212121`/`#171717`), zero-bounce `cubic-bezier(0.22, 1, 0.36, 1)`, real-width sliding active pill, smooth focus/popover/sidebar/disclosure motion, and targeted `prefers-reduced-motion`?
 10. Is `localStorage` wrapped in `try/catch`, and does the code run directly when opened in a browser?
